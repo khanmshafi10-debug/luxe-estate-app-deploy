@@ -3,18 +3,6 @@ import Link from 'next/link';
 export default function Footer() {
   return (
     <footer className="luxury-footer">
-      <video
-        className="footer-waves-video"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="none"
-        data-src="/waves.mp4"
-        aria-hidden="true"
-      >
-        <source src="/waves.mp4" type="video/mp4" />
-      </video>
       <div className="footer-waves-overlay" aria-hidden="true"></div>
       <div style={{ position: 'relative', zIndex: 2 }}>
         <div className="container">

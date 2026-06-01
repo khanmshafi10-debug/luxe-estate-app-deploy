@@ -65,9 +65,16 @@ export default function GalleryPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [lightboxIdx, images.length]);
 
+  /* Deterministic base like-count from the id — identical on server & client (no hydration mismatch) */
+  function baseLikes(id) {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 50;
+    return h;
+  }
+
   function getLike(id) {
     if (likes[id] !== undefined) return likes[id];
-    return Math.floor(Math.random() * 50);
+    return baseLikes(id);
   }
 
   function isLiked(id) {
@@ -77,7 +84,7 @@ export default function GalleryPage() {
   function toggleLike(id) {
     setLikes((prev) => {
       const liked = prev[`${id}__liked`] === true;
-      const cur = prev[id] !== undefined ? prev[id] : Math.floor(Math.random() * 50);
+      const cur = prev[id] !== undefined ? prev[id] : baseLikes(id);
       return { ...prev, [id]: cur + (liked ? -1 : 1), [`${id}__liked`]: !liked };
     });
   }

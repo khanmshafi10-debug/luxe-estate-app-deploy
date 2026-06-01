@@ -263,7 +263,7 @@ export default function ContactPage() {
                 All enquiries are handled personally by a senior advisor within 2 hours.
               </p>
 
-              <style>{`
+              <style dangerouslySetInnerHTML={{ __html: `
                 .lux-input.err {
                   border-color: #e05555 !important;
                   box-shadow: 0 0 0 3px rgba(224,85,85,.14) !important;
@@ -295,7 +295,7 @@ export default function ContactPage() {
                   background:rgba(39,174,96,.1); border:1px solid rgba(39,174,96,.45); color:#7ed9a0;
                 }
                 .contact-notice .cn-icon { font-size:1rem; flex-shrink:0; line-height:1.4; }
-              `}</style>
+              ` }} />
 
               {notice && (
                 <div className={`contact-notice ${notice.type}`} role="alert">
@@ -445,7 +445,7 @@ export default function ContactPage() {
             <h2 className="section-title" data-reveal="up">Visit Our <em>Offices</em></h2>
           </div>
 
-          <style>{`
+          <style dangerouslySetInnerHTML={{ __html: `
             .map-office-tabs { display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin-bottom:2.5rem; }
             .map-office-tab {
               cursor:pointer; background:rgba(255,255,255,.03); border:1px solid rgba(201,169,110,.22);
@@ -476,7 +476,7 @@ export default function ContactPage() {
             }
             .map-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; filter:grayscale(.12) contrast(1.04); }
             @media(max-width:768px){ .map-layout{ grid-template-columns:1fr; } .map-frame{ min-height:340px; } }
-          `}</style>
+          ` }} />
 
           <div className="map-office-tabs" data-reveal="up">
             {OFFICES.map((o, i) => (

@@ -8,29 +8,6 @@ export default function CCCBanner() {
         background: '#050507',
       }}
     >
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="none"
-        data-src="/ccc.mp4"
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          minWidth: '100%',
-          minHeight: '100%',
-          width: 'auto',
-          height: 'auto',
-          transform: 'translate(-50%,-50%)',
-          zIndex: 0,
-          objectFit: 'cover',
-          opacity: 0.85,
-        }}
-      >
-        <source src="/ccc.mp4" type="video/mp4" />
-      </video>
       <div
         style={{
           position: 'absolute',

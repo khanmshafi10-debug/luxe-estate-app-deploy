@@ -770,6 +770,21 @@ app.get('/api/health', (_req, res) => {
 });
 
 /* ══════════════════════════════════════════════════════════
+   ERROR HANDLING — keep the server alive no matter what
+══════════════════════════════════════════════════════════ */
+// Malformed JSON body etc. → clean 400 instead of a crash (note: param is `error`, not `err`)
+app.use((error, _req, res, _next) => {
+  if (error && (error.type === 'entity.parse.failed' || error instanceof SyntaxError)) {
+    return res.status(400).json({ error: 'Invalid JSON in request body' });
+  }
+  console.error('[unhandled route error]', error && error.message);
+  return res.status(500).json({ error: 'Server error' });
+});
+
+process.on('unhandledRejection', (e) => console.error('[unhandledRejection]', e && e.message ? e.message : e));
+process.on('uncaughtException',  (e) => console.error('[uncaughtException]',  e && e.message ? e.message : e));
+
+/* ══════════════════════════════════════════════════════════
    START
 ══════════════════════════════════════════════════════════ */
 mongoose

@@ -98,11 +98,11 @@ export default function AdminPage() {
   }, [isAdmin, reloadKey]);
 
   if (checking) {
-    return <div className="al-wrap"><div style={{ color: '#9a958c' }}>Loading…</div><style>{baseCss}</style></div>;
+    return <div className="al-wrap"><div style={{ color: '#9a958c' }}>Loading…</div><style dangerouslySetInnerHTML={{ __html: baseCss }} /></div>;
   }
 
   if (!isAdmin) {
-    return (<><AdminLogin onLogin={loginAdmin} /><style>{baseCss}</style></>);
+    return (<><AdminLogin onLogin={loginAdmin} /><style dangerouslySetInnerHTML={{ __html: baseCss }} /></>);
   }
 
   const c = data?.counts || {};
@@ -191,7 +191,7 @@ export default function AdminPage() {
 
   return (
     <div className="ad-shell">
-      <style>{baseCss}</style>
+      <style dangerouslySetInnerHTML={{ __html: baseCss }} />
 
       <header className="ad-topbar">
         <div className="ad-logo">LUXE <span>ESTATE</span> <em>Console</em></div>

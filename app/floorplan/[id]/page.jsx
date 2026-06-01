@@ -653,7 +653,7 @@ function FloorPlanRenderer({ plan }) {
 
   return (
     <>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .fp2-wrap{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 72px);background:#05050a;font-family:'Cormorant Garamond',serif;margin-top:72px;}
         @media(max-width:900px){.fp2-wrap{grid-template-columns:1fr;margin-top:60px;min-height:calc(100vh - 60px);}}
         /* overflow:hidden prevents any child element from bleeding into the right panel */
@@ -718,7 +718,7 @@ function FloorPlanRenderer({ plan }) {
         .fp2-legend{display:flex;gap:1.5rem;padding:.75rem 2rem;border-top:1px solid rgba(201,169,110,.06);}
         .fp2-leg-item{display:flex;align-items:center;gap:.4rem;font-size:.58rem;letter-spacing:.1em;color:rgba(240,236,228,.25);}
         .fp2-leg-dot{width:10px;height:10px;border-radius:1px;}
-      `}</style>
+      ` }} />
 
       <SimpleNavbar withBookTour />
 
