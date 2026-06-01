@@ -128,7 +128,7 @@ export default function LoginPage() {
               <label className="auth-check-label">
                 <input type="checkbox" name="remember" /> Remember me
               </label>
-              <span className="auth-forgot" style={{ cursor: 'default' }}>Forgot password?</span>
+              <Link href="/forgot-password" className="auth-forgot">Forgot password?</Link>
             </div>
 
             <button type="submit" className="auth-btn" disabled={submitting} style={submitting ? { opacity: 0.7, cursor: 'not-allowed' } : {}}>

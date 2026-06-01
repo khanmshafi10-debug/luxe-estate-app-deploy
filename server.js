@@ -13,8 +13,9 @@ const bcrypt     = require('bcryptjs');
 const jwt        = require('jsonwebtoken');
 const path       = require('path');
 const fs         = require('fs');
+const crypto     = require('crypto');
 const multer     = require('multer');
-const { sendWelcomeEmail, sendEnquiryNotification, verifyMailer } = require('./lib/mailer');
+const { sendWelcomeEmail, sendEnquiryNotification, sendPasswordResetEmail, sendPasswordChangedEmail, verifyMailer } = require('./lib/mailer');
 
 const app  = express();
 /* Render/Heroku provide PORT; locally we use SERVER_PORT or 4000 */
@@ -79,6 +80,8 @@ const userSchema = new mongoose.Schema({
   tier:       { type: String, enum: ['elite','signature','founding'], default: 'elite' },
   isVerified: { type: Boolean, default: false },
   savedProperties: [String],
+  resetTokenHash:    { type: String, default: '', select: false },
+  resetTokenExpires: { type: Date,   default: null, select: false },
   createdAt:  { type: Date, default: Date.now },
 });
 userSchema.pre('save', async function() {
@@ -286,6 +289,73 @@ app.get('/api/auth/me', async (req, res) => {
 
 /* POST /api/auth/logout */
 app.post('/api/auth/logout', (_req, res) => ok(res, { success: true }));
+
+/* POST /api/auth/forgot-password — email a secure reset link */
+app.post('/api/auth/forgot-password', async (req, res) => {
+  try {
+    const { email, origin } = req.body || {};
+    if (!email || !isEmail(email)) return err(res, 'Please enter a valid email address');
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+
+    /* If the account exists, generate a one-hour token (store only its hash) and email the link. */
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      user.resetTokenHash    = crypto.createHash('sha256').update(rawToken).digest('hex');
+      user.resetTokenExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+      user.$skipPasswordHash = true;
+      await user.save();
+
+      const base     = (origin || req.headers.origin || process.env.SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+      const resetUrl = `${base}/reset-password?token=${rawToken}`;
+      sendPasswordResetEmail({ to: user.email, firstName: user.firstName, resetUrl })
+        .catch(e => console.error('[reset-email]', e.message));
+    }
+
+    /* Always respond the same way — never reveal whether an email is registered. */
+    return ok(res, { success: true, message: 'If an account exists for that email, a reset link is on its way.' });
+  } catch (e) {
+    console.error('[forgot-password]', e.message);
+    return err(res, 'Server error', 500);
+  }
+});
+
+/* POST /api/auth/reset-password — verify token, set new password, confirm by email */
+app.post('/api/auth/reset-password', async (req, res) => {
+  try {
+    const { token, password, origin } = req.body || {};
+    if (!token)                            return err(res, 'Invalid or missing reset link');
+    if (!password || password.length < 8)  return err(res, 'Password must be at least 8 characters');
+
+    const hash = crypto.createHash('sha256').update(token).digest('hex');
+    const user = await User.findOne({
+      resetTokenHash:    hash,
+      resetTokenExpires: { $gt: new Date() },
+    }).select('+resetTokenHash +resetTokenExpires');
+
+    if (!user) return err(res, 'This reset link is invalid or has expired. Please request a new one.', 400);
+
+    user.password          = await bcrypt.hash(password, 12);
+    user.resetTokenHash    = '';
+    user.resetTokenExpires = null;
+    user.$skipPasswordHash = true;
+    await user.save();
+
+    /* Security confirmation email */
+    const base = (origin || req.headers.origin || process.env.SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+    sendPasswordChangedEmail({ to: user.email, firstName: user.firstName, siteUrl: base })
+      .catch(e => console.error('[pwd-changed-email]', e.message));
+
+    /* Sign them straight in after a successful reset */
+    const authToken = signToken({ id: user._id.toString(), email: user.email });
+    const safe = user.toObject();
+    delete safe.password; delete safe.resetTokenHash; delete safe.resetTokenExpires;
+    return ok(res, { success: true, token: authToken, user: safe });
+  } catch (e) {
+    console.error('[reset-password]', e.message);
+    return err(res, 'Server error', 500);
+  }
+});
 
 /* ══════════════════════════════════════════════════════════
    ADMIN ROUTES   /api/admin/*   (password-gated)
