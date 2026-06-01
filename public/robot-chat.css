@@ -1,0 +1,617 @@
+/* ═══════════════════════════════════════════════════════════
+   LUXE ESTATE — robot-chat.css
+   Nexus HD 4K AI Robot (from robo.html) + Chat Panel
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── ROOT VARIABLES FOR DYNAMIC LIGHTING ── */
+:root {
+  --robot-base:      #111216;
+  --robot-highlight: #43495c;
+  --glow-color:      #ffffff;
+  --glow-spread:     rgba(255,255,255,0.8);
+  --light-x:         35%;
+  --light-y:         25%;
+  --nexus-scale:     0.82;
+  --sidebar-safe:    72px;
+}
+
+@media (max-width: 900px) {
+  :root { --nexus-scale: 0.72; }
+}
+@media (max-width: 720px) {
+  :root { --nexus-scale: 0.64; --sidebar-safe: 0px; }
+}
+@media (max-width: 520px) {
+  :root { --nexus-scale: 0.58; }
+}
+@media (max-width: 380px) {
+  :root { --nexus-scale: 0.50; }
+}
+
+/* ── AI CONCIERGE FIXED WIDGET ── */
+.ai-concierge {
+  position: fixed;
+  bottom: 2rem;
+  right: calc(2rem + var(--sidebar-safe));
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  /* Scale the full robot down to fit as a widget */
+  transform-origin: bottom right;
+  transform: scale(var(--nexus-scale));
+}
+
+/* ── SCENE (HD 4K proportions, scaled via transform on wrapper) ── */
+.ai-concierge .scene {
+  width:  220px;
+  height: 275px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-style: preserve-3d;
+  perspective: 800px;
+}
+
+/* ── ROBOT WRAPPER ── */
+.robot-wrapper {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: robotFloat 6s ease-in-out infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+@keyframes robotFloat {
+  0%,100% { transform: translateY(0px) translateZ(0); }
+  50%      { transform: translateY(-10px) translateZ(0); }
+}
+
+/* ── HEAD ── */
+.head-container {
+  position: relative;
+  width: 140px;
+  height: 118px;
+  z-index: 10;
+  transition: transform 0.08s linear;
+  transform-style: preserve-3d;
+}
+
+.head-shell {
+  position: absolute;
+  inset: 0;
+  /* Dynamic lighting follows cursor via --light-x / --light-y */
+  background: radial-gradient(
+    circle at var(--light-x) var(--light-y),
+    var(--robot-highlight) 0%,
+    var(--robot-base) 45%,
+    #000000 90%
+  );
+  border-radius: 48% 48% 45% 45%;
+  box-shadow:
+    inset 2px 2px 5px rgba(255,255,255,0.3),
+    inset -10px -10px 30px rgba(0,0,0,0.9),
+    0 20px 40px rgba(0,0,0,0.8);
+  transform-style: preserve-3d;
+}
+
+/* ── VISOR ── */
+.visor {
+  position: absolute;
+  width:  100px;
+  height:  78px;
+  background: #020202;
+  border-radius: 45%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) translateZ(18px);
+  box-shadow:
+    inset 0px 6px 20px rgba(0,0,0,1),
+    0 0 14px rgba(0,0,0,0.9);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-style: preserve-3d;
+}
+
+/* Glossy visor reflection that moves with cursor */
+.visor::before {
+  content: '';
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  background: radial-gradient(
+    circle at var(--light-x) var(--light-y),
+    rgba(255,255,255,0.14) 0%,
+    rgba(255,255,255,0) 50%
+  );
+  top: -40px; left: -40px;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* ── FACE FEATURES ── */
+.face-features {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(15px);
+  transition: transform 0.08s linear;
+}
+
+.eyes {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 22px;
+}
+
+.eye {
+  width:  16px;
+  height:  9px;
+  border: 4px solid var(--glow-color);
+  border-bottom: none;
+  border-radius: 30px 30px 0 0;
+  box-shadow:
+    0 -2px 10px var(--glow-spread),
+    inset 0 2px 6px var(--glow-spread);
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  transform-origin: center bottom;
+  animation: eyeBlink 4s infinite;
+}
+
+@keyframes eyeBlink {
+  0%,96%,98%,100% { transform: scaleY(1); opacity: 1; }
+  97%              { transform: scaleY(0.1); opacity: 0.5; }
+}
+
+/* Listening state — wide round eyes */
+.robot-wrapper.listening .eye {
+  width:  16px;
+  height: 16px;
+  border-bottom: 4px solid var(--glow-color);
+  border-radius: 50%;
+  animation: none;
+}
+
+/* ── MOUTH ── */
+.mouth {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width:  28px;
+  height: 11px;
+  border: 4px solid var(--glow-color);
+  border-top: none;
+  border-radius: 0 0 50px 50px;
+  box-shadow:
+    0 2px 10px var(--glow-spread),
+    inset 0 -2px 6px var(--glow-spread);
+  transition: all 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Listening — small 'O' mouth */
+.robot-wrapper.listening .mouth {
+  width:  8px;
+  height: 8px;
+  border-top: 4px solid var(--glow-color);
+  border-radius: 50%;
+  bottom: 22px;
+}
+
+/* Talking — animated by JS height/width changes */
+.mouth.talking {
+  border-top: 4px solid var(--glow-color);
+  border-radius: 10px;
+}
+
+/* ── EARS ── */
+.ear {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 45px;
+  background: #08090c;
+  border-radius: 7px;
+  transform-style: preserve-3d;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: inset 1px 1px 3px rgba(255,255,255,0.1), 0 6px 12px rgba(0,0,0,0.8);
+}
+.ear.left  { left: -7px;  transform: translateY(-50%) translateZ(-9px) rotateY(-20deg); }
+.ear.right { right: -7px; transform: translateY(-50%) translateZ(-9px) rotateY(20deg); }
+
+.ear-glow {
+  width: 4px;
+  height: 28px;
+  background: var(--glow-color);
+  border-radius: 3px;
+  box-shadow: 0 0 10px var(--glow-spread);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+/* Listening — red ears */
+.robot-wrapper.listening .ear-glow {
+  background: #ff4444;
+  box-shadow: 0 0 14px rgba(255,50,50,0.8);
+}
+
+/* ── BODY ── */
+.body-container {
+  position: relative;
+  width: 90px;
+  height: 84px;
+  margin-top: -11px;
+  z-index: 5;
+  transition: transform 0.08s linear;
+  transform-style: preserve-3d;
+}
+
+.body-shell {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--light-x) var(--light-y),
+    var(--robot-highlight) 0%,
+    var(--robot-base) 55%,
+    #000000 100%
+  );
+  border-radius: 22px 22px 34px 34px;
+  box-shadow:
+    inset 2px 3px 7px rgba(255,255,255,0.18),
+    inset -10px -14px 28px rgba(0,0,0,0.9),
+    0 16px 32px rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-style: preserve-3d;
+}
+
+.chest-ring {
+  width: 31px;
+  height: 31px;
+  border: 4px solid var(--glow-color);
+  border-radius: 50%;
+  transform: translateZ(12px);
+  box-shadow:
+    0 0 14px var(--glow-spread),
+    inset 0 0 10px var(--glow-spread);
+  transition: all 0.3s;
+  animation: chestPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes chestPulse {
+  0%,100% { box-shadow: 0 0 12px var(--glow-spread), inset 0 0 8px var(--glow-spread); }
+  50%      { box-shadow: 0 0 22px var(--glow-spread), inset 0 0 14px var(--glow-spread); }
+}
+
+/* Listening — red chest ring */
+.robot-wrapper.listening .chest-ring {
+  border-color: #ff4444;
+  box-shadow: 0 0 18px rgba(255,50,50,0.8), inset 0 0 12px rgba(255,50,50,0.8);
+  animation: none;
+}
+
+/* ── ARMS ── */
+.arm {
+  position: absolute;
+  top: 14px;
+  width: 22px;
+  height: 62px;
+  background: radial-gradient(ellipse at top, #323642 0%, #050608 100%);
+  border-radius: 11px;
+  box-shadow: inset 2px 3px 6px rgba(255,255,255,0.1), 3px 6px 14px rgba(0,0,0,0.8);
+  transform-origin: top center;
+}
+
+/* Shoulder joint */
+.arm::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px; height: 28px;
+  background: radial-gradient(circle at top left, var(--robot-highlight), var(--robot-base));
+  border-radius: 50%;
+  box-shadow: inset -2px -2px 5px rgba(0,0,0,0.8);
+}
+
+.arm.left  { left: -17px;  transform: rotate(15deg) translateZ(-6px);  animation: swingLeft  4s ease-in-out infinite; }
+.arm.right { right: -17px; transform: rotate(-15deg) translateZ(-6px); animation: swingRight 4s ease-in-out infinite; }
+
+@keyframes swingLeft  { 0%,100%{ transform:rotate(15deg) translateZ(-6px); }  50%{ transform:rotate(22deg) translateZ(-6px); } }
+@keyframes swingRight { 0%,100%{ transform:rotate(-15deg) translateZ(-6px); } 50%{ transform:rotate(-22deg) translateZ(-6px); } }
+
+/* ── STATUS TEXT ── */
+.status-bubble {
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  text-shadow: 0 0 10px rgba(255,255,255,0.2);
+  transition: color 0.3s;
+  text-align: center;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── MIC BUTTON ── */
+.mic-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+.mic-btn:hover {
+  background: rgba(255,255,255,0.15);
+  transform: scale(1.12);
+  border-color: var(--glow-color);
+  box-shadow: 0 0 20px rgba(255,255,255,0.2);
+}
+
+.mic-btn.listening {
+  background: rgba(255,50,50,0.2);
+  border-color: #ff4444;
+  box-shadow: 0 0 30px rgba(255,50,50,0.4);
+  animation: pulseMicRed 1.5s infinite;
+}
+
+@keyframes pulseMicRed {
+  0%   { box-shadow: 0 0 10px rgba(255,50,50,0.4); }
+  50%  { box-shadow: 0 0 30px rgba(255,50,50,0.8); }
+  100% { box-shadow: 0 0 10px rgba(255,50,50,0.4); }
+}
+
+.mic-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  color: #ffffff;
+}
+
+/* ── AI CHAT PANEL ── */
+.ai-chat-panel {
+  position: fixed;
+  bottom: 0;
+  right: var(--nexus-panel-right, 2rem);
+  width: 380px;
+  /* Fallback max-height — JS overrides this precisely at open time */
+  max-height: min(580px, calc(100vh - var(--nav-h, 72px) - 20px));
+  background: radial-gradient(120% 140% at 100% 0%, rgba(229,9,20,0.16) 0%, rgba(10,10,16,0.99) 40%, rgba(6,6,10,0.99) 100%);
+  border: 1px solid rgba(229,9,20,0.28);
+  /* Fully rounded — panel floats above robot, not attached to screen bottom */
+  border-radius: 18px;
+  z-index: 9500;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 8px 40px rgba(0,0,0,0.9),
+    0 0 0 1px rgba(255,255,255,0.05),
+    0 0 40px rgba(229,9,20,0.22);
+  backdrop-filter: blur(28px) saturate(140%);
+  transform: translateY(calc(100% + var(--nexus-panel-raise, 0px) + 40px));
+  transform-origin: bottom center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.22,1,0.36,1),
+    opacity 0.22s ease;
+  will-change: transform, opacity;
+}
+.ai-chat-panel.open {
+  transform: translateY(calc(0px - var(--nexus-panel-raise, 0px)));
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ── Robot scales down slightly when chat is open so head + lips stay visible ── */
+.ai-concierge {
+  transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+}
+.ai-concierge.chat-open {
+  transform: scale(calc(var(--nexus-scale) * 0.78));
+}
+
+@media (max-width: 480px) {
+  .ai-chat-panel {
+    width: calc(100vw - 2rem);
+    right: 1rem; left: 1rem;
+    border-radius: 18px;
+    max-height: calc(100vh - var(--nav-h,72px) - 16px);
+  }
+  .ai-concierge { right: 1rem; bottom: 1.25rem; }
+}
+@media (max-width: 380px) {
+  .ai-concierge { right: .5rem; bottom: 1rem; }
+  .ai-chat-panel { max-height: calc(100vh - 60px - 16px); }
+}
+
+/* Chat header */
+.ai-chat-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0));
+  flex-shrink: 0;
+}
+.ai-chat-header::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(229,9,20,0.65), rgba(229,9,20,0));
+}
+.ai-chat-header-info { display: flex; align-items: center; gap: 0.75rem; }
+.ai-chat-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #3a3a50, #1a1a28);
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.88rem; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(255,255,255,0.15);
+}
+.ai-chat-name {
+  font-size: 0.9rem; font-weight: 600;
+  color: #f0ece4; letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: var(--font-display, "Cormorant Garamond", serif);
+}
+.ai-chat-online {
+  display: flex; align-items: center; gap: 0.35rem;
+  font-size: 0.65rem; color: rgba(255,255,255,0.45); margin-top: 1px;
+}
+.ai-online-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #5db87f;
+  animation: onlinePulse 2s ease-in-out infinite;
+}
+@keyframes onlinePulse { 0%,100%{ opacity:1 } 50%{ opacity:0.4 } }
+.ai-chat-close-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(240,236,228,0.6); font-size: 1rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.ai-chat-close-btn:hover { background: rgba(255,50,50,0.2); color: #ff4444; border-color: rgba(255,50,50,0.4); }
+
+/* Messages */
+.ai-chat-messages {
+  flex: 1; overflow-y: auto;
+  padding: 1rem 1.25rem;
+  display: flex; flex-direction: column; gap: 0.75rem;
+  scroll-behavior: smooth;
+}
+.ai-chat-messages::-webkit-scrollbar { width: 3px; }
+.ai-chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+.ai-chat-msg {
+  display: flex; gap: 0.5rem; max-width: 88%;
+  animation: msgSlide 0.3s ease both;
+}
+@keyframes msgSlide { from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:translateY(0) } }
+.ai-chat-msg.user  { flex-direction: row-reverse; margin-left: auto; }
+.ai-chat-msg.user  .ai-chat-bubble {
+  background: linear-gradient(135deg, #3a3a52, #252535);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+}
+.ai-chat-msg.nexus .ai-chat-bubble {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+}
+.ai-chat-bubble {
+  padding: 0.65em 1em; font-size: 0.85rem;
+  line-height: 1.55; color: #f0ece4; word-break: break-word;
+}
+.ai-chat-msg-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, #2a2a3e, #181825);
+  border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem; color: rgba(255,255,255,0.7);
+  flex-shrink: 0; margin-top: 2px;
+  box-shadow: 0 0 8px rgba(255,255,255,0.08);
+}
+
+/* Typing indicator */
+.ai-chat-typing {
+  padding: 0 1.25rem 0.5rem;
+  display: none; gap: 4px; align-items: center;
+}
+.ai-chat-typing.show { display: flex; }
+.ai-chat-typing span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  animation: typingDot 1.2s ease-in-out infinite;
+}
+.ai-chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.ai-chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingDot { 0%,100%{ transform:translateY(0); opacity:0.4 } 50%{ transform:translateY(-4px); opacity:1 } }
+
+/* Input row */
+.ai-chat-input-row {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  flex-shrink: 0;
+}
+.ai-chat-input {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px; padding: 0.55em 1em;
+  font-size: 0.84rem; color: #f0ece4;
+  outline: none; transition: border-color 0.2s;
+  font-family: var(--font-body, "Cormorant Garamond", serif);
+}
+.ai-chat-input:focus { border-color: rgba(255,255,255,0.3); }
+.ai-chat-input::placeholder { color: rgba(255,255,255,0.25); }
+
+.ai-chat-voice-btn,
+.ai-chat-send-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.ai-chat-voice-btn { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.55); }
+.ai-chat-voice-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.ai-chat-voice-btn.listening { background: rgba(255,50,50,0.2); color: #ff4444; animation: pulseMicRed 1s ease-in-out infinite; }
+.ai-chat-send-btn { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+.ai-chat-send-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+.ai-chat-footer-note {
+  text-align: center; font-size: 0.58rem;
+  color: rgba(255,255,255,0.18); padding: 0 1rem 0.6rem;
+  letter-spacing: 0.05em; flex-shrink: 0;
+}
+
+/* Suggestion chips */
+.ai-chat-suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 1rem 0.75rem; }
+.ai-chat-chip {
+  font-size: 0.7rem; padding: 0.35em 0.85em;
+  border: 1px solid rgba(255,255,255,0.15); border-radius: 20px;
+  color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.05);
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.22);
+}
+.ai-chat-chip:hover { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.35); }
+
+/* Chat overlay */
+.ai-chat-overlay {
+  position: fixed; inset: 0; z-index: 8800;
+  background: rgba(0,0,0,0.35); backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.ai-chat-overlay.open { opacity: 1; pointer-events: all; }
