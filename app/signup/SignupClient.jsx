@@ -201,9 +201,10 @@ export default function SignupClient() {
 
     setSubmitting(true);
     try {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
       const res  = await fetch('/api/auth/signup', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ firstName, lastName, email, password, phone, nationality, tier }),
+        body: JSON.stringify({ firstName, lastName, email, password, phone, nationality, tier, origin }),
       });
       const data = await res.json();
       if (!res.ok) { setErrorMsg(data.error || 'Registration failed.'); setSubmitting(false); return; }

@@ -207,7 +207,7 @@ function requireAdmin(req, res, next) {
 /* POST /api/auth/signup */
 app.post('/api/auth/signup', async (req, res) => {
   try {
-    const { firstName, lastName, email, password, phone, nationality, tier } = req.body;
+    const { firstName, lastName, email, password, phone, nationality, tier, origin } = req.body;
 
     if (!firstName?.trim())               return err(res, 'First name is required');
     if (!email || !isEmail(email))        return err(res, 'Valid email is required');
@@ -232,8 +232,10 @@ app.post('/api/auth/signup', async (req, res) => {
     user.$skipPasswordHash = true;
     await user.save();
 
-    /* Fire-and-forget welcome email — never blocks or fails signup */
-    sendWelcomeEmail({ to: user.email, firstName: user.firstName, tier: user.tier })
+    /* Fire-and-forget welcome email — never blocks or fails signup.
+       siteUrl = where the user actually signed up from, so email links work on any host/port. */
+    const siteUrl = origin || req.headers.origin || process.env.SITE_URL;
+    sendWelcomeEmail({ to: user.email, firstName: user.firstName, tier: user.tier, siteUrl })
       .catch(e => console.error('[welcome-email]', e.message));
 
     const token = signToken({ id: user._id.toString(), email: user.email });
