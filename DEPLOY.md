@@ -85,8 +85,11 @@ git push -u origin main
    | Key | Value |
    |-----|-------|
    | `BACKEND_URL` | `https://luxe-estate-api.onrender.com` |
+   | `NEXT_PUBLIC_BACKEND_URL` | `https://luxe-estate-api.onrender.com` |
 
 5. **Deploy.** When done you get a URL like `https://luxe-estate.vercel.app`.
+
+The admin console now uses `NEXT_PUBLIC_BACKEND_URL` directly when it is set, so the login and dashboard calls do not depend only on rewrites.
 
 ---
 

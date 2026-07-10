@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { apiUrl } from '../lib/api';
 
 export default function LoginPage() {
   const router     = useRouter();
@@ -29,7 +30,7 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const res  = await fetch('/api/auth/login', {
+      const res  = await fetch(apiUrl('/api/auth/login'), {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ email, password }),

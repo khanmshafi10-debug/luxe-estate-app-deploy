@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { apiUrl } from '../lib/api';
 
 export default function ForgotClient() {
   const [email, setEmail] = useState('');
@@ -20,7 +21,7 @@ export default function ForgotClient() {
     setBusy(true);
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const res = await fetch('/api/auth/forgot-password', {
+      const res = await fetch(apiUrl('/api/auth/forgot-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: clean, origin }),

@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback } from 'react';
 
 const ADMIN_KEY = 'luxe_admin_token';
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+const apiUrl = (path) => `${API_BASE}${path}`;
 
 /* Shared helper: the admin token (or null) for authorised fetches */
 export function getAdminToken() {
@@ -11,7 +13,8 @@ export function getAdminToken() {
 /* Authorised fetch — automatically attaches the admin bearer token */
 export function adminFetch(url, options = {}) {
   const token = getAdminToken();
-  return fetch(url, {
+  const resolvedUrl = url.startsWith('/') ? apiUrl(url) : url;
+  return fetch(resolvedUrl, {
     ...options,
     headers: {
       ...(options.headers || {}),
@@ -34,7 +37,7 @@ export function useAdmin() {
     const token = getAdminToken();
     if (!token) { setChecking(false); return; }
 
-    fetch('/api/admin/verify', { headers: { Authorization: `Bearer ${token}` } })
+    fetch(apiUrl('/api/admin/verify'), { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => setIsAdmin(r.ok))
       .catch(() => setIsAdmin(false))
       .finally(() => setChecking(false));

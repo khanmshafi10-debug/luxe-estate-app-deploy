@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { apiUrl } from '../lib/api';
 
 export function useAuth() {
   const [user, setUser]         = useState(null);
@@ -24,7 +25,7 @@ export function useAuth() {
       return;
     }
 
-    fetch('/api/auth/me', {
+    fetch(apiUrl('/api/auth/me'), {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(r => (r.ok ? r.json() : null))
@@ -44,7 +45,7 @@ export function useAuth() {
   const logout = useCallback(async () => {
     try { localStorage.removeItem('luxe_token'); } catch {}
     setUser(null);
-    try { await fetch('/api/auth/logout', { method: 'POST' }); } catch {}
+    try { await fetch(apiUrl('/api/auth/logout'), { method: 'POST' }); } catch {}
     router.push('/');
   }, [router]);
 

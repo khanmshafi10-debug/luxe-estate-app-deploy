@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { apiUrl } from '../lib/api';
 
 /* ── password strength ── */
 function pwdScore(v) {
@@ -202,7 +203,7 @@ export default function SignupClient() {
     setSubmitting(true);
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const res  = await fetch('/api/auth/signup', {
+      const res  = await fetch(apiUrl('/api/auth/signup'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ firstName, lastName, email, password, phone, nationality, tier, origin }),
       });

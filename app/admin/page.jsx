@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAdmin, adminFetch } from '../hooks/useAdmin';
 
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+const apiUrl = (path) => `${API_BASE}${path}`;
+
 const fmtDate = (d) => {
   if (!d) return '—';
   try { return new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); }
@@ -20,7 +23,7 @@ function AdminLogin({ onLogin }) {
     e.preventDefault();
     setErr(''); setBusy(true);
     try {
-      const res = await fetch('/api/admin/login', {
+      const res = await fetch(apiUrl('/api/admin/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: pwd }),
