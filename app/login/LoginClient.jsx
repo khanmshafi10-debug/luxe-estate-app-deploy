@@ -60,7 +60,7 @@ export default function LoginPage() {
             <div className="auth-tagline-eyebrow">Members Only</div>
             <h2 className="auth-tagline-title">Access the<br /><em>Extraordinary</em></h2>
             <p className="auth-tagline-sub">
-              Your private portal to the world's most exclusive estates.
+              Your private portal to the world&apos;s most exclusive estates.
               Off-market listings, concierge services and bespoke investment
               opportunities — reserved for our distinguished members.
             </p>

@@ -676,7 +676,7 @@ export default function SignupClient() {
                       />
                       <label className="auth-terms-label">
                         <input ref={termsRef} type="checkbox" name="terms" />
-                        I agree to Luxe Estate's{' '}
+                        I agree to Luxe Estate&apos;s{' '}
                         <a href="#">Terms of Service</a>,{' '}
                         <a href="#">Privacy Policy</a> and consent to curated property communications.
                       </label>

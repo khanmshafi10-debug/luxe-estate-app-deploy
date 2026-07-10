@@ -21,6 +21,7 @@
 
   var finished = false;
   var fallbackTimer = null;
+  var stallWatch = null;
 
   function playBackgroundVideos() {
     document.querySelectorAll('video:not(#site-intro-video)').forEach(function (v) {
@@ -34,6 +35,7 @@
     if (finished) return;
     finished = true;
     clearTimeout(fallbackTimer);
+    clearInterval(stallWatch);
     intro.classList.add('is-leaving');
     document.body.classList.remove('intro-active');
     window.scrollTo(0, 0);
@@ -70,6 +72,27 @@
     });
   }
   fallbackTimer = setTimeout(finishIntro, 12500);
+
+  /* Slow-network / dev-tunnel guard: the opening clip is large (~22 MB), so
+     over a forwarded port it can buffer forever and trap the visitor behind
+     the full-screen overlay. If playback never starts — or stalls mid-buffer —
+     for ~3s, reveal the site anyway. On localhost the video plays smoothly so
+     currentTime keeps advancing, this never fires, and the full intro shows. */
+  var lastTime = 0;
+  var stalledTicks = 0;
+  stallWatch = setInterval(function () {
+    if (finished) { clearInterval(stallWatch); return; }
+    if (video.currentTime > lastTime + 0.05) {
+      lastTime = video.currentTime;
+      stalledTicks = 0;
+    } else {
+      stalledTicks++;
+    }
+    if (stalledTicks >= 6) {        // ~3s with no playback progress
+      clearInterval(stallWatch);
+      finishIntro();
+    }
+  }, 500);
 })();
 
 /* ── HERO TITLE: write→hold→erase loop ── */

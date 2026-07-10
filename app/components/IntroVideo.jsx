@@ -8,7 +8,7 @@ export default function IntroVideo() {
           autoPlay
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           disablePictureInPicture
           controlsList="nodownload noplaybackrate noremoteplayback"
         >
